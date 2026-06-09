@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Streams & Algorithms</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <header class="header">
+      <h1>Streams</h1>
+      <p>
+        Choose a stream to view its algorithms with input, output, computations,
+        and notes.
+      </p>
+      <div class="stream-selector">
+        <label for="stream-select">Stream</label>
+        <select
+          id="stream-select"
+          class="stream-select"
+          aria-label="Select stream"
+        >
+          <option value="">— Select a stream —</option>
+          {% for stream in streams %}
+          <option value="{{ stream.id }}">{{ stream.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </header>
+
+    <main class="main">
+      {% for stream in streams %}
+      <section
+        class="stream-section"
+        id="stream-{{ stream.id }}"
+        data-stream-id="{{ stream.id }}"
+        hidden
+      >
+        <h2 class="stream-title">{{ stream.name }}</h2>
+        {% if stream.id == 'eeg' and eeg_example %}
+        <div class="example-mock-box">
+          <h3 class="example-mock-title">Example from one row (your format)</h3>
+          <p class="example-mock-desc">
+            Input format (14 values): time_stamp, FS, I1, I2, I3, I4, O1, O2,
+            ACC_X, ACC_Y, ACC_Z, GYRO_X, GYRO_Y, GYRO_Z.
+          </p>
+          <p class="example-mock-requirements">
+            <strong>Do all require 14 values?</strong> No.
+            <strong>Full row (14 values)</strong> — use for: Amplitude RMS,
+            Delta/Theta/Alpha/Beta/Gamma power, PSD, Spectral centroid (only
+            I1..O2 are used; ACC/GYRO ignored). Or for band power you can give
+            8+ samples and optional fs. <strong>Only 2–3 values</strong> —
+            Relative power (Band, Total), Engagement (P_beta, P_alpha, P_theta),
+            FAA (P_F4, P_F3). <strong>1 value</strong> — P300 latency, N200
+            amplitude, Contact quality.
+          </p>
+          <div class="example-mock-row">
+            <span class="example-mock-label">Row:</span>
+            <code>{{ eeg_example.input_row }}</code>
+          </div>
+          <table class="example-mock-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Formula (example)</th>
+                <th>Result</th>
+                <th>Input to use in card</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Amplitude RMS</td>
+                <td>√((1/N)·Σ x_i²) over I1..O2</td>
+                <td><strong>{{ eeg_example.rms }}</strong> µV</td>
+                <td>
+                  Paste full row above, or
+                  <code>{{ eeg_example.input_rms }}</code>
+                </td>
+              </tr>
+              <tr>
+                <td>Relative power (I3)</td>
+                <td>100 × I3 / total</td>
+                <td><strong>{{ eeg_example.relative_power_I3 }}</strong> %</td>
+                <td><code>{{ eeg_example.input_relative }}</code></td>
+              </tr>
+              <tr>
+                <td>Engagement (I_eng)</td>
+                <td>P_beta / (P_alpha + P_theta)</td>
+                <td><strong>{{ eeg_example.i_eng }}</strong></td>
+                <td><code>{{ eeg_example.input_i_eng }}</code> (I4, I3, I2)</td>
+              </tr>
+              <tr>
+                <td>FAA</td>
+                <td>ln(P_F4) − ln(P_F3)</td>
+                <td><strong>{{ eeg_example.faa }}</strong></td>
+                <td><code>{{ eeg_example.input_faa }}</code> (I4, I3)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+        <div class="cards-grid">
+          {% for algo in stream_algorithms.get(stream.id, []) %}
+          <article class="card" data-algo-id="{{ algo.id }}">
+            <h3 class="card-title">{{ algo.title }}</h3>
+            <div class="card-definition">{{ algo.definition }}</div>
+            {% if algo.unit %}
+            <div class="card-unit">Unit: {{ algo.unit }}</div>
+            {% endif %}
+            <div class="card-input-group">
+              <label for="input-{{ stream.id }}-{{ algo.id }}">Input</label>
+              <input
+                type="text"
+                id="input-{{ stream.id }}-{{ algo.id }}"
+                class="card-input"
+                placeholder="{{ algo.input_notes or 'Enter value...' }}"
+                autocomplete="off"
+              />
+            </div>
+            <div class="card-output-group">
+              <label>Output</label>
+              <output
+                id="output-{{ stream.id }}-{{ algo.id }}"
+                class="card-output"
+                for="input-{{ stream.id }}-{{ algo.id }}"
+                data-empty="true"
+              ></output>
+            </div>
+            {% if algo.computations %}
+            <div class="card-block">
+              <label class="card-block-label">Computations</label>
+              <div class="card-block-content">{{ algo.computations }}</div>
+            </div>
+            {% endif %} {% if algo.notes %}
+            <div class="card-block">
+              <label class="card-block-label">Notes</label>
+              <div class="card-block-content">{{ algo.notes }}</div>
+            </div>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+        {% if not stream_algorithms.get(stream.id, []) %}
+        <p class="stream-empty">No algorithms defined for this stream yet.</p>
+        {% endif %}
+      </section>
+      {% endfor %}
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+  </body>
+</html>

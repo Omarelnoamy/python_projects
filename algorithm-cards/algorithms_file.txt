@@ -1,0 +1,585 @@
+================================================================================
+ALGORITHMS REFERENCE – All metrics, equations, and computations by stream
+================================================================================
+
+Legend:
+  Eq N  = Equation number from the document (Chapter 4 / Neuroadaptive VR)
+  id    = Algorithm ID used in the app (api/calculate/<id>)
+  Unit  = Output unit when defined
+
+================================================================================
+STREAM: EYE TRACKING
+================================================================================
+
+--- Saccades ---
+  Metric:           Saccades: Latency
+  Algorithm ID:     saccades-latency
+  Equation:         Eq 1
+  Computation:      T_lat = t_onset − t_stimulus. t_onset when angular velocity > 45°/s.
+  Unit:             ms
+  Input:            t_onset (ms), t_stimulus (ms)
+
+  Metric:           Saccades: Peak Velocity
+  Algorithm ID:     saccades-peak-velocity
+  Equation:         Eq 2
+  Computation:      V_peak = max(√(θ̇_h² + θ̇_v²)). Main sequence: V_peak ≈ K·(Amplitude)^C.
+  Unit:             deg/s
+  Input:            θ̇_h, θ̇_v (deg/s) or single magnitude
+
+  Metric:           Saccades: Duration
+  Algorithm ID:     saccades-duration
+  Equation:         —
+  Computation:      Duration of eye movements in msec.
+  Unit:             ms
+
+  Metric:           Saccades: Endpoint error (Dysmetria)
+  Algorithm ID:     saccades-amplitude
+  Equation:         Eq 3
+  Computation:      ε = |θ_target − θ_eye(t_end + 50 ms)|. Target range < 1°–2°.
+  Unit:             degrees
+  Input:            θ_target (deg), θ_eye (deg)
+
+  Metric:           Saccades: Number of saccades
+  Algorithm ID:     saccades-number
+  Equation:         —
+  Computation:      Count of detected saccades.
+  Unit:             count
+
+  Metric:           Saccades: Area of saccade
+  Algorithm ID:     saccades-area
+  Equation:         —
+  Computation:      Area covered by the saccade.
+  Unit:             —
+
+  Metric:           Saccades: Direction
+  Algorithm ID:     saccades-direction
+  Equation:         —
+  Computation:      Direction of saccade (angle).
+  Unit:             degrees
+
+--- Fixation ---
+  Metric:           Fixation: Latency
+  Algorithm ID:     fixation-latency
+  Equation:         —
+  Computation:      Time to first fixation.
+  Unit:             ms
+
+  Metric:           Fixation: Duration
+  Algorithm ID:     fixation-duration
+  Equation:         —
+  Computation:      Duration of fixation.
+  Unit:             ms
+
+  Metric:           Fixation: Area of fixation (BCEA)
+  Algorithm ID:     fixation-area
+  Equation:         Eq 4
+  Computation:      BCEA = 2π σ_h σ_v √(1−ρ²) · χ²_P. σ_h,σ_v = std of H/V position; ρ = correlation; χ² for 95% ≈ 5.991. Target <1 deg².
+  Unit:             deg²
+  Input:            σ_h, σ_v, ρ, χ²_P (e.g. 0.5, 0.5, 0, 5.991)
+
+  Metric:           Fixation: Number of fixations
+  Algorithm ID:     fixation-number
+  Equation:         —
+  Computation:      Count of detected fixations.
+  Unit:             count
+
+  Metric:           Fixation: Dispersion
+  Algorithm ID:     fixation-dispersion
+  Equation:         —
+  Computation:      Dispersion of fixation points.
+  Unit:             degrees
+
+--- Smooth Pursuit ---
+  Metric:           Smooth Pursuit: On/Off
+  Algorithm ID:     smooth-pursuit-on-off
+  Equation:         —
+  Computation:      Onset and offset of smooth pursuit.
+  Unit:             —
+
+  Metric:           Smooth Pursuit: Mean deviation (Retinal slip)
+  Algorithm ID:     smooth-pursuit-mean-deviation
+  Equation:         Eq 6
+  Computation:      Eslip(t) = |V_target(t) − V_eye(t)|. High mean/RMS triggers adaptive slowing.
+  Unit:             deg/s
+  Input:            V_target, V_eye (deg/s)
+
+  Metric:           Smooth Pursuit: Velocity gain
+  Algorithm ID:     smooth-pursuit-velocity-gain
+  Equation:         Eq 5
+  Computation:      Gsp = V_eye / V_target. Target Gsp ≈ 1.0 at <1 Hz.
+  Unit:             —
+  Input:            V_eye, V_target (deg/s)
+
+  Metric:           Smooth Pursuit: Acceleration
+  Algorithm ID:     smooth-pursuit-acceleration
+  Equation:         —
+  Computation:      Acceleration during smooth pursuit.
+  Unit:             —
+
+--- Pupil dilation ---
+  Metric:           Pupil dilation: Max pupil size
+  Algorithm ID:     pupil-max
+  Equation:         —
+  Computation:      Max value of pupil size over a time period.
+  Unit:             mm
+
+  Metric:           Pupil dilation: Avg pupil size
+  Algorithm ID:     pupil-avg
+  Equation:         —
+  Computation:      Average pupil size over a time period.
+  Unit:             mm
+
+  Metric:           Pupil dilation: Min pupil size
+  Algorithm ID:     pupil-min
+  Equation:         —
+  Computation:      Min value of pupil size over a time period.
+  Unit:             mm
+
+  Metric:           Pupil dilation: Baseline pupil size
+  Algorithm ID:     pupil-baseline
+  Equation:         —
+  Computation:      Baseline pupil size.
+  Unit:             mm
+
+  Metric:           Pupil dilation: Pupil size variability
+  Algorithm ID:     pupil-variability
+  Equation:         —
+  Computation:      Variability of pupil size over time.
+  Unit:             —
+
+  Metric:           Pupil dilation: Change
+  Algorithm ID:     pupil-dilation-change
+  Equation:         —
+  Computation:      Change in pupil size from baseline.
+  Unit:             mm
+
+--- Blinks, Gaze, Eye movements ---
+  Metric:           Blinks
+  Algorithm ID:     blinks
+  Equation:         —
+  Computation:      Percentage of blinks relative to total time.
+  Unit:             %
+
+  Metric:           Gaze
+  Algorithm ID:     gaze
+  Equation:         —
+  Computation:      Gaze position and metrics.
+  Unit:             pixel
+
+  Metric:           Eye movements
+  Algorithm ID:     eye-movements
+  Equation:         —
+  Computation:      General eye movement metrics.
+  Unit:             —
+
+--- EyeTR ---
+  Metric:           EyeTR: Tracking ratio
+  Algorithm ID:     eyetr-tracking-ratio
+  Equation:         —
+  Computation:      Percentage of valid tracking time.
+  Unit:             %
+
+  Metric:           EyeTR: Sample rate
+  Algorithm ID:     eyetr-sample-rate
+  Equation:         —
+  Computation:      Effective sampling rate of eye tracker.
+  Unit:             Hz
+
+  Metric:           EyeTR: Data quality
+  Algorithm ID:     eyetr-data-quality
+  Equation:         —
+  Computation:      Quality index of recorded eye data.
+  Unit:             —
+
+--- Eye/V ---
+  Metric:           Eye/V: Velocity
+  Algorithm ID:     eye-v-velocity
+  Equation:         —
+  Computation:      Eye velocity metrics.
+  Unit:             deg/s
+
+  Metric:           Eye/V: Angular velocity
+  Algorithm ID:     eye-v-angular
+  Equation:         —
+  Computation:      Angular velocity of eye movement.
+  Unit:             radians/s
+
+--- Eye/V/R (VOR) ---
+  Metric:           Eye/V/R: VOR Gain
+  Algorithm ID:     eye-v-r-ratio
+  Equation:         Eq 7
+  Computation:      Gain_VOR = Σ|V_eye| / Σ|V_head| or slope(V_eye,V_head)/−1. V_head from gyroscope. Target ≈ 1.0 ± 0.1.
+  Unit:             —
+  Input:            Σ|V_eye|, Σ|V_head|
+
+  Metric:           Eye/V/R: Response
+  Algorithm ID:     eye-v-r-response
+  Equation:         —
+  Computation:      Response time or latency.
+  Unit:             ms
+
+--- Composite ---
+  Metric:           Composite: Index
+  Algorithm ID:     composite-index
+  Equation:         —
+  Computation:      Composite index from multiple eye metrics.
+  Unit:             —
+
+  Metric:           Composite: Score
+  Algorithm ID:     composite-score
+  Equation:         —
+  Computation:      Aggregate score across metrics.
+  Unit:             —
+
+================================================================================
+STREAM: KINEMATICS
+================================================================================
+
+--- Head Kinematics ---
+  Metric:           Head speed
+  Algorithm ID:     head-speed
+  Equation:         —
+  Computation:      Derivative of head displacement; magnitude of head velocity vector.
+  Unit:             mm/s
+
+  Metric:           Head acceleration
+  Algorithm ID:     head-acceleration
+  Equation:         —
+  Computation:      Derivative of head velocity; rate of change of head speed.
+  Unit:             mm/s²
+
+  Metric:           Head trunk coupling
+  Algorithm ID:     head-trunk-coupling
+  Equation:         —
+  Computation:      Angle between head and trunk orientation vectors; coupling coefficient from relative motion.
+  Unit:             degrees
+
+--- Kinematics (Trunk / Foot) ---
+  Metric:           Foot-floor contact time ratio
+  Algorithm ID:     foot-floor-contact-ratio
+  Equation:         —
+  Computation:      Contact time / total gait cycle time × 100; or ratio of double support to stride time.
+  Unit:             %
+
+  Metric:           Trunk angle range
+  Algorithm ID:     trunk-angle-range
+  Equation:         —
+  Computation:      Range of trunk angle over task or gait cycle.
+  Unit:             degrees
+
+  Metric:           Trunk velocity
+  Algorithm ID:     trunk-velocity
+  Equation:         —
+  Computation:      Derivative of trunk angle; angular velocity of trunk segment.
+  Unit:             deg/s
+
+--- Balance ---
+  Metric:           Posture (Postural Sway RMS)
+  Algorithm ID:     posture
+  Equation:         Eq 10
+  Computation:      RMS_sway = √((1/N)·Σ(x_i − x̄)²). x = COP or trunk angle.
+  Unit:             mm or deg
+  Input:            Comma-separated samples (COP or trunk angle)
+
+  Metric:           Sway area
+  Algorithm ID:     sway-area
+  Equation:         —
+  Computation:      Area of ellipse fitted to COP trajectory; or 95% confidence ellipse area.
+  Unit:             mm²
+
+  Metric:           Sway path length
+  Algorithm ID:     sway-path-length
+  Equation:         —
+  Computation:      Total path length of COP over time; sum of consecutive COP displacements.
+  Unit:             mm
+
+  Metric:           Sway velocity
+  Algorithm ID:     sway-velocity
+  Equation:         —
+  Computation:      Sway path length / time; or mean speed of COP movement.
+  Unit:             mm/s
+
+  Metric:           COP path length
+  Algorithm ID:     cop-path-length
+  Equation:         —
+  Computation:      Cumulative distance traveled by COP over trial duration.
+  Unit:             cm
+
+  Metric:           COP speed
+  Algorithm ID:     cop-speed
+  Equation:         —
+  Computation:      COP path length / time; or instantaneous COP velocity magnitude.
+  Unit:             cm/s
+
+  Metric:           COP max displacement
+  Algorithm ID:     cop-max-displacement
+  Equation:         —
+  Computation:      Maximum distance of COP from origin; max(√(x² + y²)).
+  Unit:             mm
+
+  Metric:           COP-COM angle
+  Algorithm ID:     cop-com-angle
+  Equation:         —
+  Computation:      Angle between COP-to-COM vector and vertical (or reference axis).
+  Unit:             degrees
+
+  Metric:           COP-COM distance
+  Algorithm ID:     cop-com-distance
+  Equation:         —
+  Computation:      Horizontal (or 2D) distance between COP and center of mass.
+  Unit:             mm
+
+  Metric:           Romberg ratio
+  Algorithm ID:     balance-romberg
+  Equation:         Eq 11
+  Computation:      Ratio_Romberg = Sway (Eyes Closed) / Sway (Eyes Open). Alert if > 2.0.
+  Unit:             —
+  Input:            Sway_eyes_closed, Sway_eyes_open
+
+--- Gait ---
+  Metric:           Stride length
+  Algorithm ID:     stride-length
+  Equation:         —
+  Computation:      Distance from heel strike of one foot to next heel strike of same foot.
+  Unit:             cm
+
+  Metric:           Stride width
+  Algorithm ID:     stride-width
+  Equation:         —
+  Computation:      Lateral distance between feet during stride.
+  Unit:             cm
+
+  Metric:           Step length
+  Algorithm ID:     step-length
+  Equation:         —
+  Computation:      Distance from heel strike of one foot to heel strike of opposite foot.
+  Unit:             cm
+
+  Metric:           Step width
+  Algorithm ID:     step-width
+  Equation:         —
+  Computation:      Lateral distance between consecutive foot placements.
+  Unit:             cm
+
+  Metric:           Stride time
+  Algorithm ID:     stride-time
+  Equation:         —
+  Computation:      Time from heel strike to next heel strike of same foot.
+  Unit:             s
+
+  Metric:           Step time
+  Algorithm ID:     step-time
+  Equation:         —
+  Computation:      Time from heel strike of one foot to heel strike of opposite foot.
+  Unit:             s
+
+  Metric:           Cadence
+  Algorithm ID:     cadence
+  Equation:         —
+  Computation:      Cadence = (steps × 60) / time (s), or 60 / step_time.
+  Unit:             steps/min
+  Input:            Number of steps, Time (s)
+
+  Metric:           Walking speed
+  Algorithm ID:     walking-speed
+  Equation:         —
+  Computation:      Gait speed = Distance / time (m/s).
+  Unit:             m/s
+  Input:            Distance (m), Time (s)
+
+  Metric:           Double support time
+  Algorithm ID:     double-support-time
+  Equation:         —
+  Computation:      Time with both feet on ground / stride time × 100.
+  Unit:             %
+
+  Metric:           Single support time
+  Algorithm ID:     single-support-time
+  Equation:         —
+  Computation:      Time on one foot / stride time × 100.
+  Unit:             %
+
+  Metric:           Stance phase
+  Algorithm ID:     stance-phase
+  Equation:         —
+  Computation:      Stance time / stride time × 100; typically ~60% of stride.
+  Unit:             %
+
+  Metric:           Swing phase
+  Algorithm ID:     swing-phase
+  Equation:         —
+  Computation:      Swing time / stride time × 100; typically ~40% of stride.
+  Unit:             %
+
+  Metric:           Loading response
+  Algorithm ID:     loading-response
+  Equation:         —
+  Computation:      Duration of loading response sub-phase / stride time × 100.
+  Unit:             %
+
+  Metric:           Mid-stance
+  Algorithm ID:     mid-stance
+  Equation:         —
+  Computation:      Duration of mid-stance sub-phase / stride time × 100.
+  Unit:             %
+
+  Metric:           Gait symmetry index
+  Algorithm ID:     gait-symmetry
+  Equation:         Eq 12
+  Computation:      SI = (|XL − XR| / (0.5·(XL+XR))) × 100%. Target SI < 5%.
+  Unit:             %
+  Input:            XL, XR (e.g. left and right step time or length)
+
+================================================================================
+STREAM: SYSTEMS
+================================================================================
+
+  Metric:           Average Power Load
+  Algorithm ID:     average-power-load
+  Equation:         —
+  Computation:      Sum of Raw Power Load (mean over values). Raw: P_Mean.
+  Unit:             %
+  Input:            Raw power load value(s)
+
+  Metric:           ORTHOGONAL WORK
+  Algorithm ID:     orthogonal-work
+  Equation:         —
+  Computation:      Orthogonal Power × N.frames. Raw: P_Orthog.
+  Unit:             J
+  Input:            Orthogonal power, frame count
+
+  Metric:           Cumulative work done
+  Algorithm ID:     cumulative-work-done
+  Equation:         —
+  Computation:      Cum sum (sum of work/time series). Raw: P_Cum.
+  Unit:             L
+  Input:            Work/time series values
+
+  Metric:           Online Thermal Budget
+  Algorithm ID:     online-thermal-budget
+  Equation:         —
+  Computation:      20s.mean (mean over thermal/time series). Raw: T_Online.
+  Unit:             S
+  Input:            Thermal / time series values
+
+================================================================================
+STREAM: EEG
+================================================================================
+(EEG metrics match your spec table. Inputs work with mock data: Participant, Condition,
+ Trial, EEG.AF3, EEG.F7, ... CQ.AF3, ... Use comma-separated µV samples per channel.)
+
+  Metric:           EEG amplitude (RMS)
+  Algorithm ID:     eeg-amplitude-rms
+  Equation:         —
+  Computation:      RMS = √((1/N)·Σ x_i²). Method: FFT or time-domain.
+  Unit:             µV
+  Input:            Comma-separated samples (µV) from one channel, e.g. EEG.AF3
+
+  Metric:           EEG Delta power
+  Algorithm ID:     eeg-delta-power
+  Equation:         —
+  Computation:      Power in 0.5–4 Hz. Method: FFT / Welch; window, overlap, frequency range.
+  Unit:             µV²/Hz
+  Input:            Comma-separated samples (µV), optional first value = fs (Hz), e.g. 128
+
+  Metric:           EEG Theta power
+  Algorithm ID:     eeg-theta-power
+  Equation:         —
+  Computation:      Power in 4–8 Hz. Method: FFT, Welch's method.
+  Unit:             µV²/Hz
+  Input:            Samples (µV), optional fs (Hz)
+
+  Metric:           EEG Alpha power
+  Algorithm ID:     eeg-alpha-power
+  Equation:         —
+  Computation:      Power in 8–13 Hz. Method: FFT, Welch's method.
+  Unit:             µV²/Hz
+  Input:            Samples (µV), optional fs (Hz)
+
+  Metric:           EEG Beta power
+  Algorithm ID:     eeg-beta-power
+  Equation:         —
+  Computation:      Power in 13–30 Hz. Method: FFT, Welch's method.
+  Unit:             µV²/Hz
+  Input:            Samples (µV), optional fs (Hz)
+
+  Metric:           EEG Gamma power
+  Algorithm ID:     eeg-gamma-power
+  Equation:         —
+  Computation:      Power in 30–100 Hz. Method: FFT, Welch's method.
+  Unit:             µV²/Hz
+  Input:            Samples (µV), optional fs (Hz)
+
+  Metric:           EEG Relative power
+  Algorithm ID:     eeg-relative-power
+  Equation:         —
+  Computation:      Band power / Total power × 100. Method: FFT, Welch's method.
+  Unit:             %
+  Input:            Band_power, Total_power (or list of band powers; total = sum)
+
+  Metric:           Attention/Engagement index (I_eng)
+  Algorithm ID:     eeg-engagement-index
+  Equation:         —
+  Computation:      I_eng = P_beta / (P_alpha + P_theta). If I_eng drops → Focus Cue.
+  Unit:             —
+  Input:            P_beta, P_alpha, P_theta (power or relative power)
+
+  Metric:           Frontal Alpha Asymmetry (FAA)
+  Algorithm ID:     eeg-faa
+  Equation:         —
+  Computation:      FAA = ln(P_alpha_F4) − ln(P_alpha_F3). F3/F4 = left/right frontal.
+  Unit:             —
+  Input:            P_alpha_F4, P_alpha_F3 (alpha power at F4 and F3)
+
+  Metric:           Power Spectral Density
+  Algorithm ID:     eeg-psd
+  Equation:         —
+  Computation:      Welch's method or FFT. Output: total power (frequency spectrum).
+  Unit:             µV²/Hz
+  Input:            Samples (µV), optional fs (Hz)
+
+  Metric:           Spectral centroid
+  Algorithm ID:     eeg-spectral-centroid
+  Equation:         —
+  Computation:      Centroid of power spectrum. Method: FFT.
+  Unit:             Hz
+  Input:            Samples (µV), optional fs (Hz)
+
+  Metric:           P300 latency
+  Algorithm ID:     eeg-p300-latency
+  Equation:         —
+  Computation:      Peak latency of P300. Method: Epoching, averaging, peak detection.
+  Unit:             ms
+  Input:            Latency (ms) or epoch amplitudes
+
+  Metric:           N200 amplitude
+  Algorithm ID:     eeg-n200-amplitude
+  Equation:         —
+  Computation:      Amplitude of N200. Method: Epoching, averaging, peak detection.
+  Unit:             µV
+  Input:            Amplitude (µV) or epoch values
+
+  Metric:           Contact quality (per channel)
+  Algorithm ID:     eeg-contact-quality
+  Equation:         —
+  Computation:      Per-channel CQ (e.g. CQ.AF3, CQ.F7). From device.
+  Unit:             0–4 or %
+  Input:            CQ value(s) from mock data columns
+
+================================================================================
+DOCUMENT EQUATION INDEX (Chapter 4 / Neuroadaptive VR)
+================================================================================
+  Eq 1   Saccade Latency           T_lat = t_onset − t_stimulus
+  Eq 2   Saccade Peak Velocity     V_peak = max(√(θ̇_h² + θ̇_v²))
+  Eq 3   Endpoint Error (Dysmetria) ε = |θ_target − θ_eye(t_end + 50 ms)|
+  Eq 4   Fixation BCEA             BCEA = 2π σ_h σ_v √(1−ρ²) · χ²_P
+  Eq 5   Pursuit Gain              Gsp = V_eye / V_target
+  Eq 6   Retinal Slip              Eslip(t) = |V_target(t) − V_eye(t)|
+  Eq 7   VOR Gain                  Gain_VOR = Σ|V_eye| / Σ|V_head|
+  Eq 10  Postural Sway RMS         RMS_sway = √((1/N)·Σ(x_i − x̄)²)
+  Eq 11  Romberg Ratio             Ratio = Sway_EC / Sway_EO
+  Eq 12  Gait Symmetry Index       SI = (|XL−XR| / (0.5·(XL+XR))) × 100%
+
+================================================================================
+END OF ALGORITHMS REFERENCE
+================================================================================

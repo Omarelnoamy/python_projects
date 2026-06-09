@@ -1,0 +1,132 @@
+================================================================================
+HOW TO COMPUTE METRICS FROM YOUR MOCK DATA (YOU DO THE STEPS)
+================================================================================
+
+This guide maps ONE ROW of your mock data to each metric and gives you the
+exact computation steps. You perform the steps (by hand, Excel, or script);
+the app will accept the inputs and show the output if you enter the result
+or the intermediate values as described below.
+
+--------------------------------------------------------------------------------
+YOUR ONE ROW (example layout)
+--------------------------------------------------------------------------------
+
+  time_stamp    FS              I3         I4        O3        O4   [FS I3 I4 O3 O4] x3 more
+  0.0           0.0             5.76189915  1.2007786  0.208173  0.208  0.1009... (repeated)
+
+Interpretation (you can rename to match your spec):
+  • time_stamp  = time for this row (s or ms)
+  • FS, I3, I4, O3, O4 = one value per "channel" or per band (e.g. power or amplitude in µV or µV²/Hz)
+  • If the same columns repeat (FS, I3, I4, O3, O4 again), treat each block as another time point or another frequency band—you decide.
+
+--------------------------------------------------------------------------------
+STEP 1: DECIDE WHAT EACH COLUMN MEANS
+--------------------------------------------------------------------------------
+
+You must fix for your data:
+  (a) Are FS, I3, I4, O3, O4  →  raw amplitude (µV) or already power (µV²/Hz)?
+  (b) Is there one value per channel per row (so one row = one time point, 5 channels)?
+  (c) If columns repeat (FS, I3, I4, O3, O4 again), is that multiple time points in one row, or multiple bands?
+
+Example interpretations:
+  • Interpretation A: One row = one time point. I3, I4, O3, O4, FS = amplitude (µV) at that time for 5 channels.
+  • Interpretation B: One row = one time point. I3, I4, O3, O4, FS = band power (e.g. alpha power) for 5 channels.
+  • Interpretation C: First block (I3, I4, O3, O4, FS) = band 1, second block = band 2, etc.
+
+Write your choice here (for you to fill):
+  My columns mean: _________________________________________________
+
+--------------------------------------------------------------------------------
+STEP 2: METRIC-BY-METRIC – WHAT TO COMPUTE AND WHAT TO ENTER IN THE APP
+--------------------------------------------------------------------------------
+
+--- 1) EEG amplitude (RMS) ---
+  Formula:   RMS = √( (1/N) × Σ x_i² )
+  From one row:
+    • If you have only one value per channel: take one channel’s value, e.g. I3 = 5.76189915.
+      Then RMS for that “single sample” is just |x| = 5.76189915 (or use many rows of I3 as x_1, x_2, … and compute RMS).
+    • If you use the 5 values in the row as one “window”: x = [I3, I4, O3, O4, FS] (skip zeros if needed).
+      RMS = √( (I3² + I4² + O3² + O4² + FS²) / 5 ). Compute that number.
+  In the app: Open "EEG amplitude (RMS)". Enter either:
+    • The single value, or
+    • Comma-separated values (e.g. 5.76189915, 1.2007786, 0.2081730, 0.2081730, 0) for the 5 channels so the app computes RMS for you.
+
+--- 2) Delta / Theta / Alpha / Beta / Gamma power ---
+  Formula:   Power in band = sum of squared FFT magnitudes in that band (after FFT of a time series).
+  From one row:
+    • One row gives you only one value per channel—you don’t have a time series in that row. So either:
+      (A) Stack the same channel across many rows to form a time series, then run FFT and sum power in the band (0.5–4 Hz = Delta, 4–8 = Theta, 8–13 = Alpha, 13–30 = Beta, 30–100 = Gamma), or
+      (B) If your columns already represent band power (e.g. I3 = alpha power at channel I3), then use that value directly.
+  In the app: For (B) you don’t need the app to compute band power—you already have it. For (A) paste comma-separated µV samples (one channel, many rows) as: 128, v1, v2, v3, … (128 = sampling rate if needed).
+
+--- 3) Relative power ---
+  Formula:   Relative power (%) = 100 × (Band power / Total power).
+  From one row:
+    • If each column is a band power: e.g. I3=Delta, I4=Theta, O3=Alpha, O4=Beta, FS=Gamma (you decide which is which).
+      Total power = I3 + I4 + O3 + O4 + FS.
+      Relative Delta = 100 × I3 / Total. Do the same for Theta, Alpha, Beta, Gamma.
+    • With your numbers: I3=5.76, I4=1.2, O3=0.208, O4=0.208, FS=0 → Total = 7.376. Relative I3 = 100×5.76/7.376 ≈ 78.1%.
+  In the app: Open "EEG Relative power". Enter: Band_power, Total_power (e.g. 5.76189915, 7.376). Output = 78.1 (%).
+
+--- 4) Attention/Engagement index (I_eng) ---
+  Formula:   I_eng = P_beta / (P_alpha + P_theta).
+  From one row:
+    • Decide which columns are P_alpha, P_theta, P_beta (e.g. O3=Alpha, I4=Theta, O4=Beta).
+    • Compute: I_eng = P_beta / (P_alpha + P_theta). Example: 0.208/(0.208+1.2) ≈ 0.147.
+  In the app: Open "Attention/Engagement index". Enter: P_beta, P_alpha, P_theta (e.g. 0.208, 0.208, 1.2). Output = 0.147.
+
+--- 5) Frontal Alpha Asymmetry (FAA) ---
+  Formula:   FAA = ln(P_alpha_F4) − ln(P_alpha_F3).
+  From one row:
+    • You need alpha power at F4 and F3. If your columns map to F3/F4 (e.g. I3=F3, I4=F4), use those as P_alpha_F3 and P_alpha_F4.
+    • FAA = ln(I4) − ln(I3) = ln(I4/I3). Use values > 0.
+  In the app: Open "Frontal Alpha Asymmetry". Enter: P_alpha_F4, P_alpha_F3 (e.g. 1.2007786, 5.76189915). Output = ln(1.2/5.76) ≈ −1.55.
+
+--- 6) Power Spectral Density (total power) ---
+  Formula:   Total power = sum of squared FFT magnitudes (over all frequencies).
+  From one row:
+    • Same as band power: either use many rows as a time series and compute FFT total power, or if one column is “total power”, use that value.
+  In the app: Paste comma-separated samples (one channel) with optional fs first: 128, v1, v2, … .
+
+--- 7) Spectral centroid ---
+  Formula:   Centroid (Hz) = Σ(f × P(f)) / Σ P(f), where P(f) = power at frequency f.
+  From one row:
+    • Needs a spectrum (many frequencies). From one row you only have a few numbers—either compute FFT from a time series (many rows) or skip this metric for single-row.
+  In the app: Enter 8+ samples (µV) and optional fs; app computes centroid.
+
+--- 8) P300 latency / N200 amplitude ---
+  From one row:
+    • These need epoched ERP data (many trials, then average, then peak). One row is not enough unless that row is already “P300 latency (ms)” or “N200 amplitude (µV)”.
+  In the app: If you have a single latency or amplitude value, enter it in the corresponding card.
+
+--- 9) Contact quality (CQ) ---
+  From one row:
+    • If you have CQ columns (e.g. CQ.FS, CQ.I3, …), take one or more values. Average if you want one number.
+  In the app: Open "Contact quality". Enter one or more CQ values (comma-separated). Output = average.
+
+--------------------------------------------------------------------------------
+STEP 3: QUICK REFERENCE – ONE ROW TO ONE OUTPUT
+--------------------------------------------------------------------------------
+
+  Metric              | Use these columns (example)     | You compute
+  --------------------|----------------------------------|------------------------------------------
+  Amplitude RMS       | I3, I4, O3, O4, FS (as list)     | RMS = √(mean(x²))
+  Relative power      | One band value, sum of all bands | 100 × band / total
+  I_eng               | P_beta, P_alpha, P_theta        | P_beta / (P_alpha + P_theta)
+  FAA                 | P_alpha_F4, P_alpha_F3 (e.g. I4, I3) | ln(P_F4) − ln(P_F3)
+  Band power (Δ/θ/α/β/γ) | Many rows → one channel       | FFT, then sum power in band
+  PSD (total)         | Many rows → one channel         | FFT, sum all squared magnitudes
+  Spectral centroid   | Many rows → one channel         | Σ(f×P(f)) / ΣP(f)
+  P300 / N200         | Precomputed latency or amplitude| Enter that value
+  CQ                  | CQ.* columns                    | Mean or single value
+
+--------------------------------------------------------------------------------
+STEP 4: ENTERING RESULTS IN THE APP
+--------------------------------------------------------------------------------
+
+  • For metrics the app can compute (RMS, band power, relative power, I_eng, FAA, etc.): type the inputs in the card’s Input field (comma-separated where needed). The app will show the output.
+  • For metrics you computed by hand: you can type the final number in the Input and the app may echo it, or just note the result elsewhere—the card’s Output is for app-computed values.
+
+================================================================================
+END OF GUIDE – YOU PERFORM THE STEPS ABOVE
+================================================================================
